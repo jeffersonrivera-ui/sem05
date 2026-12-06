@@ -27,6 +27,28 @@
       <div id="final" data-composition-id="final" data-composition-src="compositions/final.html"
         data-start="12.6" data-duration="3.4" data-track-index="0" data-track-kind="graphics" data-width="1080" data-height="1920"
         data-variable-values='{"tienda":"Pequeño Algodón","cta":"Pide el tuyo","usuario":"@pequenoalgodon"}'></div>
+
+      <!-- Voz en off: cada frase entra poco después de que aterriza la prenda de su escena -->
+      <audio id="voz1" class="clip" src="assets/audio/voz1.wav" data-duration="1.963" data-start="0.3" data-track-index="1" data-volume="1.698244"></audio>
+      <audio id="voz2" class="clip" src="assets/audio/voz2.wav" data-duration="1.984" data-start="3.45" data-track-index="1" data-volume="1.496236"></audio>
+      <audio id="voz3" class="clip" src="assets/audio/voz3.wav" data-duration="1.749" data-start="6.85" data-track-index="1" data-volume="1.380384"></audio>
+      <audio id="voz4" class="clip" src="assets/audio/voz4.wav" data-duration="2.091" data-start="9.8" data-track-index="1" data-volume="1.122018"></audio>
+      <audio id="voz5" class="clip" src="assets/audio/voz5.wav" data-duration="1.899" data-start="13.1" data-track-index="1" data-volume="1.496236"></audio>
+
+      <!-- Whoosh en cada barrido circular: el pico del sonido cae cuando el círculo llena la pantalla -->
+      <audio id="sfx-cambio1" class="clip" src="assets/audio/whoosh1.mp3" data-duration="1.423" data-start="2.45" data-track-index="2" data-volume="0.630957"></audio>
+      <audio id="sfx-cambio2" class="clip" src="assets/audio/whoosh2.mp3" data-duration="1.285" data-start="5.755" data-track-index="2" data-volume="0.623735"></audio>
+      <audio id="sfx-cambio3" class="clip" src="assets/audio/whoosh3.mp3" data-duration="1.58" data-start="8.77" data-track-index="2" data-volume="0.653131"></audio>
+      <audio id="sfx-cambio4" class="clip" src="assets/audio/whoosh2.mp3" data-duration="1.285" data-start="12.155" data-track-index="2" data-volume="0.623735"></audio>
+
+      <!-- Pop cuando algo aterriza -->
+      <audio id="sfx-gorro" class="clip" src="assets/audio/pop1.mp3" data-duration="0.696" data-start="3.3" data-track-index="3" data-volume="0.881049"></audio>
+      <audio id="sfx-overol" class="clip" src="assets/audio/pop2.mp3" data-duration="0.576" data-start="6.71" data-track-index="3" data-volume="1.011579"></audio>
+      <audio id="sfx-marca" class="clip" src="assets/audio/pop1.mp3" data-duration="0.696" data-start="12.96" data-track-index="3" data-volume="0.881049"></audio>
+      <audio id="sfx-cta" class="clip" src="assets/audio/pop2.mp3" data-duration="0.576" data-start="13.41" data-track-index="5" data-volume="1.011579"></audio>
+
+      <!-- Música de fondo, baja para no tapar la voz -->
+      <audio id="musica" class="clip" src="assets/audio/musica.wav" data-start="0" data-duration="16" data-track-index="4" data-volume="0.254097" data-fade-out="1.5"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {};
