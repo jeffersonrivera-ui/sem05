@@ -1,0 +1,45 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #FFE7A3; font-family: "Nunito", sans-serif; color: #2B3350; }
+    #juego-pelota { position: absolute; left: -60px; top: 80px; width: 260px; height: 260px; border-radius: 50%;
+      background: conic-gradient(#FF8F7E 0 25%, #FFFFFF 0 50%, #7FA7D9 0 75%, #FFFFFF 0); border: 10px solid #2B3350; }
+    .bloque { position: absolute; width: 170px; height: 170px; border-radius: 22px; border: 10px solid rgba(43,51,80,0.25); }
+    #juego-b1 { left: 560px; top: 1370px; background: #FF8F7E; }
+    #juego-b2 { left: 750px; top: 1370px; background: #7FA7D9; }
+    #juego-b3 { left: 655px; top: 1190px; background: #8FD0A3; }
+    #juego-prenda { position: absolute; left: 224px; top: 300px; width: 560px; height: 580px; object-fit: contain; filter: drop-shadow(0 18px 0 rgba(43,51,80,0.12)); }
+    #juego-copy { position: absolute; left: 120px; top: 930px; width: 520px; }
+    .hora { font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -0.02em; }
+    .linea { font-weight: 800; font-size: 56px; line-height: 1.08; margin-top: 14px; }
+    #juego-dot { position: absolute; left: 454px; top: 540px; width: 100px; height: 100px; border-radius: 50%; background: #C3B0E6; }
+  </style>
+  <div id="root" data-composition-id="juego" data-width="1080" data-height="1920"
+    data-composition-variables='[{"id":"hora","type":"string","label":"Hora","default":"15:00"},{"id":"texto","type":"string","label":"Texto","default":"Hora de jugar"},{"id":"foto","type":"string","label":"Foto de la prenda","default":"assets/overol.svg"}]'>
+    <div id="juego-stage" class="clip" data-start="0" data-duration="3.2" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="juego-pelota" data-layout-ignore></div>
+      <div id="juego-b1" class="bloque" data-layout-ignore></div>
+      <div id="juego-b2" class="bloque" data-layout-ignore></div>
+      <div id="juego-b3" class="bloque" data-layout-ignore></div>
+      <img id="juego-prenda" src="assets/overol.svg" data-var-src="foto" alt="Overol de bebé" />
+    </div>
+    <div id="juego-copy" class="clip" data-start="0" data-duration="3.2">
+      <div id="juego-hora" class="hora" data-var-text="hora">15:00</div>
+      <div id="juego-linea" class="linea" data-var-text="texto">Hora de jugar</div>
+    </div>
+    <div id="juego-wipe" class="clip" data-start="2.7" data-duration="0.5" data-layout-ignore data-layout-allow-overflow>
+      <div id="juego-dot"></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#juego-prenda", { y: -1100 }, { y: 0, duration: 0.5, ease: "power2.in" }, 0.05);
+    tl.fromTo("#juego-prenda", { scaleX: 1, scaleY: 1 }, { scaleX: 1.1, scaleY: 0.86, transformOrigin: "50% 100%", duration: 0.1, ease: "power1.out", immediateRender: false }, 0.55);
+    tl.to("#juego-prenda", { scaleX: 1, scaleY: 1, duration: 0.35, ease: "back.out(2.5)" }, 0.65);
+    tl.fromTo([".bloque"], { scale: 0 }, { scale: 1, duration: 0.4, ease: "back.out(2)", stagger: 0.08 }, 0.6);
+    tl.fromTo("#juego-pelota", { rotation: -90 }, { rotation: 0, duration: 0.8, ease: "power3.out" }, 0.1);
+    tl.fromTo("#juego-hora", { y: -50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power4.out" }, 0.55);
+    tl.fromTo("#juego-linea", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.45, ease: "power3.out" }, 0.75);
+    tl.fromTo("#juego-dot", { scale: 0 }, { scale: 32, duration: 0.45, ease: "power2.in" }, 2.72);
+    window.__timelines["juego"] = tl;
+  </script>
+</template>
