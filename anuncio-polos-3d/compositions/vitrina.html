@@ -1,0 +1,166 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #E3262E; font-family: "Archivo Black", sans-serif; color: #FFFFFF; }
+    #vitrina-rayos { position: absolute; left: -460px; top: -400px; width: 2000px; height: 2000px; border-radius: 50%;
+      background: repeating-conic-gradient(#E3262E 0 7.5deg, #D21F27 7.5deg 15deg); }
+    #vitrina-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .vitrina-texto { position: absolute; left: 120px; top: 300px; width: 460px; }
+    .nombre { font-size: 50px; line-height: 1.04; text-transform: uppercase; }
+    .color { font-size: 42px; line-height: 1.05; color: #FFD400; margin-top: 8px; }
+    #vitrina-burst { position: absolute; left: 600px; top: 250px; width: 290px; height: 290px; background: #FFD400;
+      clip-path: polygon(50.0% 0.0%, 54.4% 9.4%, 56.5% 0.4%, 60.6% 10.4%, 62.9% 1.7%, 66.5% 11.9%, 69.1% 3.8%, 71.9% 13.9%, 75.0% 6.7%, 76.9% 16.4%, 80.4% 10.2%, 81.2% 19.3%, 85.4% 14.6%, 85.0% 22.6%, 89.4% 19.6%, 88.2% 26.3%, 92.7% 25.0%, 90.6% 30.2%, 95.4% 30.9%, 92.4% 34.4%, 97.6% 37.1%, 93.6% 38.7%, 98.9% 43.5%, 94.2% 43.0%, 99.4% 50.0%, 94.2% 47.0%, 98.9% 56.5%, 93.6% 51.3%, 97.6% 62.9%, 92.4% 55.6%, 95.4% 69.1%, 90.6% 59.8%, 92.7% 75.0%, 88.2% 63.7%, 89.4% 80.4%, 85.0% 67.4%, 85.4% 85.4%, 81.2% 70.7%, 80.4% 89.8%, 76.9% 73.6%, 75.0% 93.3%, 71.9% 76.1%, 69.1% 96.2%, 66.5% 78.1%, 62.9% 98.3%, 60.6% 79.6%, 56.5% 99.6%, 54.4% 80.6%, 50.0% 100.0%, 45.6% 80.6%, 43.5% 99.6%, 39.4% 79.6%, 37.1% 98.3%, 33.5% 78.1%, 30.9% 96.2%, 28.1% 76.1%, 25.0% 93.3%, 23.1% 73.6%, 19.6% 89.8%, 18.8% 70.7%, 14.6% 85.4%, 15.0% 67.4%, 10.6% 80.4%, 11.8% 63.7%, 7.3% 75.0%, 9.4% 59.8%, 4.6% 69.1%, 7.6% 55.6%, 2.4% 62.9%, 6.4% 51.3%, 1.1% 56.5%, 5.8% 47.0%, 0.6% 50.0%, 5.8% 43.0%, 1.1% 43.5%, 6.4% 38.7%, 2.4% 37.1%, 7.6% 34.4%, 4.6% 30.9%, 9.4% 30.2%, 7.3% 25.0%, 11.8% 26.3%, 10.6% 19.6%, 15.0% 22.6%, 14.6% 14.6%, 18.8% 19.3%, 19.6% 10.2%, 23.1% 16.4%, 25.0% 6.7%, 28.1% 13.9%, 30.9% 3.8%, 33.5% 11.9%, 37.1% 1.7%, 39.4% 10.4%, 43.5% 0.4%, 45.6% 9.4%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; color: #E3262E; line-height: 0.9; }
+    #vitrina-burst .moneda { font-size: 46px; }
+    #vitrina-burst .monto { font-size: 124px; letter-spacing: -0.03em; }
+  </style>
+  <div id="root" data-composition-id="vitrina" data-width="1080" data-height="1920"
+    data-composition-variables='[{"id":"precio","type":"string","label":"Precio","default":"25"}]'>
+    <div id="vitrina-stage" class="clip" data-start="0" data-duration="15.36" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="vitrina-rayos" data-layout-ignore></div>
+      <canvas id="vitrina-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+      <div id="vitrina-burst">
+        <div class="moneda">S/</div>
+        <div class="monto" data-var-text="precio">25</div>
+      </div>
+    </div>
+    <div id="vitrina-t0" class="clip vitrina-texto" data-start="0" data-duration="3.84">
+      <div id="vitrina-n0" class="nombre">Sweeter than Sleep</div>
+      <div id="vitrina-c0" class="color">Blanco y rojo</div>
+    </div>
+    <div id="vitrina-t1" class="clip vitrina-texto" data-start="3.84" data-duration="3.84">
+      <div id="vitrina-n1" class="nombre">Glitter Dumpling</div>
+      <div id="vitrina-c1" class="color">Rosado y blanco</div>
+    </div>
+    <div id="vitrina-t2" class="clip vitrina-texto" data-start="7.68" data-duration="3.84">
+      <div id="vitrina-n2" class="nombre">Mariposas</div>
+      <div id="vitrina-c2" class="color">Rosado y blanco</div>
+    </div>
+    <div id="vitrina-t3" class="clip vitrina-texto" data-start="11.52" data-duration="3.84">
+      <div id="vitrina-n3" class="nombre">Snoopy Relax</div>
+      <div id="vitrina-c3" class="color">Celeste y blanco</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const D = 15.36, BAR2 = 3.84, R = 2.0, ALTO = 1.7, ANCHO_MAX = 2.1, VAIVEN = 24;
+      const FOTOS = ["navidad", "dumpling", "mariposas", "snoopy"];
+
+      const canvas = document.getElementById("vitrina-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(28, 1080 / 1920, 0.1, 100);
+      camera.position.set(0, 1.0, 13);
+      camera.lookAt(0, -0.06, 0);
+
+      // Luz: principal cálida arriba a la izquierda, contraluz fría, y ambiente para no ensuciar los colores de la tela
+      scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+      const key = new THREE.DirectionalLight(0xfff1dd, 0.55); key.position.set(-4, 6, 6); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xdde8ff, 0.35); rim.position.set(5, 3, -4); scene.add(rim);
+
+      // Pedestal giratorio: tapa amarilla, costado rojo oscuro y un aro dorado
+      const carrusel = new THREE.Group(); scene.add(carrusel);
+      const tapa = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.5, R + 0.5, 0.12, 96),
+        new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: 0.55 }));
+      tapa.position.y = -0.62; carrusel.add(tapa);
+      const costado = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.5, R + 0.65, 0.9, 96),
+        new THREE.MeshStandardMaterial({ color: 0xb5141c, roughness: 0.7 }));
+      costado.position.y = -1.13; carrusel.add(costado);
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(R + 0.51, 0.05, 12, 120),
+        new THREE.MeshStandardMaterial({ color: 0xffe680, roughness: 0.35, metalness: 0.4 }));
+      aro.rotation.x = Math.PI / 2; aro.position.y = -0.56; carrusel.add(aro);
+
+      // Sombra de contacto: degradado radial dibujado una vez (determinista)
+      const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+      const sg = sc.getContext("2d"); const grad = sg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      grad.addColorStop(0, "rgba(0,0,0,0.45)"); grad.addColorStop(1, "rgba(0,0,0,0)");
+      sg.fillStyle = grad; sg.fillRect(0, 0, 128, 128);
+      const sombraTex = new THREE.CanvasTexture(sc);
+
+      const polos = [];
+      const carga = (src) => new Promise((ok, mal) => new THREE.TextureLoader().load(src, ok, undefined, mal));
+
+      // Cada par de polos va en un plano curvado (como si lo llevara un maniquí) mirando hacia afuera del carrusel
+      const listo = Promise.all(FOTOS.map((f) => carga("assets/recortes/" + f + ".png"))).then((texturas) => {
+        texturas.forEach((tex, i) => {
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = 4;
+          const asp = tex.image.width / tex.image.height;
+          let h = ALTO, w = ALTO * asp;
+          if (w > ANCHO_MAX) { w = ANCHO_MAX; h = w / asp; }
+          const geo = new THREE.PlaneGeometry(w, h, 40, 1);
+          const pos = geo.attributes.position;
+          for (let v = 0; v < pos.count; v++) {
+            const x = pos.getX(v);
+            pos.setZ(v, -0.22 * (x / (w / 2)) ** 2); // curva hacia atrás: le da volumen
+          }
+          geo.computeVertexNormals();
+          const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, alphaTest: 0.3, roughness: 0.85, side: THREE.FrontSide });
+          const malla = new THREE.Mesh(geo, mat);
+          const pivote = new THREE.Group();
+          const phi = (i * Math.PI) / 2;
+          pivote.position.set(R * Math.sin(phi), 0, R * Math.cos(phi));
+          pivote.rotation.y = phi;
+          malla.position.y = h / 2 - 0.45;
+          pivote.add(malla);
+          const sombra = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.9, 0.55), new THREE.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false }));
+          sombra.rotation.x = -Math.PI / 2; sombra.position.y = -0.555; pivote.add(sombra);
+          carrusel.add(pivote);
+          polos.push({ malla, base: malla.position.y });
+        });
+      });
+
+      // Ángulo del carrusel en función del tiempo: tramos [inicio, fin, ángulo inicial, ángulo final, curva]
+      const out3 = gsap.parseEase("power3.out"), io3 = gsap.parseEase("power3.inOut"), suave = gsap.parseEase("sine.inOut");
+      // El carrusel solo gira entre estaciones (cae en el compás); cada polo gira sobre su eje dentro de su estación
+      const tramos = [[0, 0.55, 90, 0, out3]];
+      for (let i = 1; i < 4; i++) tramos.push([i * BAR2 - 0.3, i * BAR2 + 0.3, -(i - 1) * 90, -i * 90, io3]);
+      function giroEn(t) {
+        const local = t % BAR2;
+        return VAIVEN * Math.sin((2 * Math.PI * local) / BAR2); // 0 → +18° → 0 → −18° → 0: continuo en los cambios
+      }
+      function anguloEn(t) {
+        let a = tramos[0][2];
+        for (const [t0, t1, a0, a1, e] of tramos) {
+          if (t >= t1) a = a1;
+          else if (t >= t0) { a = a0 + (a1 - a0) * e((t - t0) / (t1 - t0)); break; }
+          else break;
+        }
+        return a;
+      }
+      function dibujar(t) {
+        carrusel.rotation.y = THREE.MathUtils.degToRad(anguloEn(t));
+        const giro = THREE.MathUtils.degToRad(giroEn(t));
+        polos.forEach((p, i) => { p.malla.position.y = p.base + 0.05 * Math.sin((2 * Math.PI * t) / 1.92 + i); p.malla.rotation.y = giro; });
+        renderer.render(scene, camera);
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["vitrina"] = listo;
+
+      listo.then(() => {
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#vitrina-rayos", { rotation: 0 }, { rotation: 40, duration: D, ease: "none" }, 0);
+        for (let i = 0; i < 4; i++) {
+          const ti = i * BAR2;
+          tl.fromTo("#vitrina-n" + i, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.25, ease: "power3.out" }, ti + 0.25);
+          tl.fromTo("#vitrina-c" + i, { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, ti + 0.42);
+          if (i > 0) {
+            tl.to("#vitrina-burst", { scale: 1.15, duration: 0.1, ease: "power2.out" }, ti + 0.3);
+            tl.to("#vitrina-burst", { scale: 1, duration: 0.25, ease: "back.out(3)" }, ti + 0.4);
+          }
+        }
+        tl.fromTo("#vitrina-burst", { scale: 2.4, rotation: -25, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 0.3);
+        // Un tween "reloj" que redibuja la escena 3D en cada fotograma buscado
+        const reloj = { t: 0 };
+        tl.fromTo(reloj, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => dibujar(reloj.t) }, 0);
+        dibujar(0);
+        window.__timelines["vitrina"] = tl;
+      });
+    })();
+  </script>
+</template>

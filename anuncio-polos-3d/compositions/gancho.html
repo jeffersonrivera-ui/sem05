@@ -1,0 +1,33 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #FFD400; font-family: "League Gothic", sans-serif; color: #E3262E; }
+    #gancho-zoom { position: absolute; inset: 0; transform-origin: 504px 760px; }
+    #gancho-franja { position: absolute; left: -200px; top: 1330px; width: 1500px; height: 420px; background: #E3262E; transform: rotate(-8deg); }
+    #gancho-titulo { position: absolute; left: 120px; top: 340px; width: 768px; font-size: 212px; line-height: 0.88; text-transform: uppercase; }
+    #gancho-banner { position: absolute; left: 120px; top: 730px; padding: 10px 26px 4px; background: #E3262E; color: #FFFFFF; font-size: 76px; line-height: 1; transform: rotate(-3deg); }
+    .gancho-foto { position: absolute; border: 12px solid #FFFFFF; border-radius: 24px; box-shadow: 0 18px 0 rgba(0,0,0,0.18); object-fit: cover; }
+    #gancho-foto1 { left: 120px; top: 870px; width: 370px; height: 370px; transform: rotate(-7deg); }
+    #gancho-foto2 { left: 370px; top: 850px; width: 390px; height: 390px; transform: rotate(5deg); }
+  </style>
+  <div id="root" data-composition-id="gancho" data-width="1080" data-height="1920"
+    data-composition-variables='[{"id":"titulo","type":"string","label":"Título","default":"¡Nuevos ingresos!"},{"id":"banner","type":"string","label":"Banner","default":"8 modelos de polos"}]'>
+    <div id="gancho-stage" class="clip" data-start="0" data-duration="1.92" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="gancho-zoom">
+        <div id="gancho-franja" data-layout-ignore></div>
+        <div id="gancho-titulo" data-var-text="titulo">¡Nuevos ingresos!</div>
+        <img id="gancho-foto1" class="gancho-foto" src="assets/fotos/mariposas.jpg" alt="Polos de mariposas" />
+        <img id="gancho-foto2" class="gancho-foto" src="assets/fotos/snoopy.jpg" alt="Polos de Snoopy" />
+        <div id="gancho-banner" data-var-text="banner">8 modelos de polos</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#gancho-titulo", { scale: 1.1, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.3, ease: "power4.out" }, 0);
+    tl.fromTo("#gancho-foto2", { rotation: 5, y: 0 }, { rotation: 1, y: -16, duration: 0.25, ease: "back.out(3)" }, 0.15);
+    tl.fromTo("#gancho-banner", { scale: 0, rotation: -12 }, { scale: 1, rotation: -3, duration: 0.3, ease: "back.out(2.5)" }, 0.45);
+    // Salida: la cámara "atraviesa" la escena hacia el primer polo, justo en el compás
+    tl.fromTo("#gancho-zoom", { scale: 1, opacity: 1 }, { scale: 3.2, opacity: 0, duration: 0.3, ease: "power3.in" }, 1.6);
+    window.__timelines["gancho"] = tl;
+  </script>
+</template>
