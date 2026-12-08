@@ -1,0 +1,126 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 42%, #DDF0FF 0%, #A9D6FA 45%, #6DB1EC 100%); }
+    #giro-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+    .giro-brillo { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 70%); }
+  </style>
+  <div id="root" data-composition-id="giro" data-hold data-width="1080" data-height="1920">
+    <div id="giro-stage" class="clip" data-start="0" data-duration="25" data-hold data-layout-allow-overflow data-layout-allow-overlap>
+      <!-- Destellos suaves de fondo: posiciones fijas (nada de Math.random) -->
+      <div id="giro-b0" class="giro-brillo" style="left:120px; top:420px; width:60px; height:60px" data-layout-ignore></div>
+      <div id="giro-b1" class="giro-brillo" style="left:880px; top:360px; width:44px; height:44px" data-layout-ignore></div>
+      <div id="giro-b2" class="giro-brillo" style="left:180px; top:1180px; width:36px; height:36px" data-layout-ignore></div>
+      <div id="giro-b3" class="giro-brillo" style="left:860px; top:1060px; width:70px; height:70px" data-layout-ignore></div>
+      <div id="giro-b4" class="giro-brillo" style="left:520px; top:250px; width:30px; height:30px" data-layout-ignore></div>
+      <canvas id="giro-canvas" width="1080" height="1920" data-layout-ignore></canvas>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const D = 25, ALTO = 3.7, FUNDIDO = 8; // FUNDIDO: grados en que una foto se mezcla con la siguiente
+
+      const canvas = document.getElementById("giro-canvas");
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1);
+      renderer.setSize(1080, 1920, false);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(28, 1080 / 1920, 0.1, 100);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+      const key = new THREE.DirectionalLight(0xfff4ea, 0.45); key.position.set(-4, 6, 6); scene.add(key);
+
+      // Pedestal blanco con aro rosado
+      const pedestal = new THREE.Group(); scene.add(pedestal);
+      const tapa = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.85, 0.22, 96), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
+      tapa.position.y = -0.11; pedestal.add(tapa);
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.035, 12, 120), new THREE.MeshStandardMaterial({ color: 0xf3a6c4, roughness: 0.4 }));
+      aro.rotation.x = Math.PI / 2; aro.position.y = 0.0; pedestal.add(aro);
+
+      const sc = document.createElement("canvas"); sc.width = sc.height = 128;
+      const sg = sc.getContext("2d"); const grad = sg.createRadialGradient(64, 64, 4, 64, 64, 64);
+      grad.addColorStop(0, "rgba(120,60,90,0.35)"); grad.addColorStop(1, "rgba(120,60,90,0)");
+      sg.fillStyle = grad; sg.fillRect(0, 0, 128, 128);
+      const sombra = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+      sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.005; scene.add(sombra);
+
+      // 4 vistas del vestido: cada una es la foto real sobre un plano curvo (le da volumen al girar)
+      // [archivo, ángulo donde mira de frente a la cámara, espejo]
+      const VISTAS = [["frente", 0, false], ["lado", 90, false], ["espalda", 180, false], ["lado", 270, true]];
+      const vistas = [];
+      const carga = (src) => new Promise((ok, mal) => new THREE.TextureLoader().load(src, ok, undefined, mal));
+
+      const listo = Promise.all(VISTAS.map(([f]) => carga("assets/fotos/" + f + ".png"))).then((texturas) => {
+        texturas.forEach((tex, i) => {
+          const [, centro, espejo] = VISTAS[i];
+          tex.encoding = THREE.sRGBEncoding;
+          tex.anisotropy = 4;
+          if (espejo) { tex.wrapS = THREE.RepeatWrapping; tex.repeat.x = -1; tex.offset.x = 1; }
+          const h = ALTO, w = ALTO * (tex.image.width / tex.image.height);
+          const geo = new THREE.PlaneGeometry(w, h, 48, 1);
+          const pos = geo.attributes.position;
+          for (let v = 0; v < pos.count; v++) pos.setZ(v, -0.45 * (pos.getX(v) / (w / 2)) ** 2);
+          geo.computeVertexNormals();
+          const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.9, side: THREE.DoubleSide });
+          const malla = new THREE.Mesh(geo, mat);
+          malla.position.y = h / 2 - 0.12; // el ruedo de tul baja un poco: así toca el pedestal
+          scene.add(malla);
+          vistas.push({ malla, mat, centro });
+        });
+      });
+
+      // Ángulo del vestido en función del tiempo (función pura: cualquier fotograma se puede buscar)
+      const io1 = gsap.parseEase("power1.inOut"), out2 = gsap.parseEase("power2.out"), io2 = gsap.parseEase("sine.inOut");
+      const VUELTA = 9.62, REGRESO = 21.18;
+      function anguloEn(t) {
+        if (t < VUELTA) return 360 * io1(t / VUELTA);                       // vuelta completa
+        if (t < REGRESO) return 0;                                           // tapado por detalles y capas
+        const u = Math.min(1, (t - REGRESO) / 3.0);
+        return 180 + 180 * out2(u) + 6 * Math.sin((t - REGRESO) * 2.2) * u; // media vuelta y queda de frente meciéndose
+      }
+      // Cámara: se acerca al inicio y al final
+      function camaraEn(t) {
+        let z = 12.0, y = 2.2;
+        if (t < 1.6) z = 15 - 3 * out2(t / 1.6);
+        else if (t >= REGRESO) z = 12.4 - 1.2 * io2(Math.min(1, (t - REGRESO) / (D - REGRESO)));
+        camera.position.set(0, y + 0.6, z);
+        camera.lookAt(0, y, 0);
+      }
+      const dif = (a, b) => ((((a - b) % 360) + 540) % 360) - 180; // diferencia de ángulos en [-180, 180)
+
+      function dibujar(t) {
+        const a = anguloEn(t);
+        camaraEn(t);
+        vistas.forEach((v) => {
+          const d = dif(a, v.centro);
+          const op = Math.max(0, Math.min(1, (45 + FUNDIDO - Math.abs(d)) / (2 * FUNDIDO)));
+          v.malla.visible = op > 0;
+          // La vista dominante va opaca debajo; la otra se funde encima (en la mitad ambas dan la misma imagen: no hay salto)
+          const domina = op >= 0.5;
+          v.mat.opacity = domina ? 1 : op;
+          v.malla.renderOrder = domina ? 0 : 1;
+          v.malla.rotation.y = THREE.MathUtils.degToRad(d);
+        });
+        pedestal.rotation.y = THREE.MathUtils.degToRad(a);
+        renderer.render(scene, camera);
+      }
+
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["giro"] = listo;
+
+      listo.then(() => {
+        const tl = gsap.timeline({ paused: true });
+        for (let i = 0; i < 5; i++) {
+          tl.fromTo("#giro-b" + i, { y: 0, opacity: 0.35 }, { y: -90 - i * 20, opacity: 0.9, duration: D / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+        }
+        const reloj = { t: 0 };
+        tl.fromTo(reloj, { t: 0 }, { t: D, duration: D, ease: "none", onUpdate: () => dibujar(reloj.t) }, 0);
+        dibujar(0);
+        window.__timelines["giro"] = tl;
+      });
+    })();
+  </script>
+</template>

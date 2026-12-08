@@ -1,0 +1,37 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 45%, #CFE9FF 0%, #8EC6F4 55%, #5FA5E6 100%); }
+    .det-toma { position: absolute; inset: 0; overflow: hidden; }
+    .det-toma img { position: absolute; display: block; }
+    #det-flash { position: absolute; inset: 0; background: #FFFFFF; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="detalles" data-width="1080" data-height="1920">
+    <!-- Cada macro: la foto ampliada x2 y centrada en el detalle (left/top = centro de pantalla − punto × escala) -->
+    <div id="det-t1" class="clip det-toma" data-start="0" data-duration="1.95" data-layout-allow-overflow>
+      <img id="det-i1" src="assets/fotos/frente.png" style="width:1772px; left:-220px; top:200px; transform-origin:760px 760px" alt="" />
+    </div>
+    <div id="det-t2" class="clip det-toma" data-start="1.95" data-duration="1.96" data-layout-allow-overflow>
+      <img id="det-i2" src="assets/fotos/espalda.png" style="width:1948px; left:-500px; top:20px; transform-origin:1040px 940px" alt="" />
+    </div>
+    <div id="det-t3" class="clip det-toma" data-start="3.91" data-duration="1.87" data-layout-allow-overflow>
+      <img id="det-i3" src="assets/fotos/hombro.png" style="width:1520px; left:-300px; top:440px; transform-origin:840px 520px" alt="" />
+    </div>
+    <div id="det-flash" class="clip" data-start="0" data-duration="5.78" data-layout-ignore></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      // [inicio, duración, desplazamiento lateral del paneo]
+      const tomas = [[0, 1.95, -40], [1.95, 1.96, 40], [3.91, 1.87, -30]];
+      tomas.forEach(([t0, d, dx], i) => {
+        const img = "#det-i" + (i + 1);
+        // Entrada: llega grande y se asienta; luego un empuje lento hacia el detalle
+        tl.fromTo(img, { scale: 1.3, x: 0 }, { scale: 1.0, duration: 0.45, ease: "power3.out" }, t0);
+        tl.to(img, { scale: 1.12, x: dx, duration: d - 0.45, ease: "none" }, t0 + 0.45);
+        tl.fromTo("#det-flash", { opacity: 0.7 }, { opacity: 0, duration: 0.3, ease: "power2.out" }, t0);
+      });
+      window.__timelines["detalles"] = tl;
+    })();
+  </script>
+</template>
