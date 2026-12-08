@@ -9,21 +9,24 @@
   <div id="root" data-composition-id="detalles" data-width="1080" data-height="1920">
     <!-- Cada macro: la foto ampliada x2 y centrada en el detalle (left/top = centro de pantalla − punto × escala) -->
     <div id="det-t1" class="clip det-toma" data-start="0" data-duration="1.95" data-layout-allow-overflow>
-      <img id="det-i1" src="assets/sinteticas/frente34.png" style="width:2035px; left:-481px; top:178px; transform-origin:1021px 782px" alt="" />
+      <img id="det-i1" src="assets/sinteticas/frente.png" style="width:2235px; left:-580px; top:322px; transform-origin:1120px 638px" alt="" />
     </div>
     <div id="det-t2" class="clip det-toma" data-start="1.95" data-duration="1.96" data-layout-allow-overflow>
       <img id="det-i2" src="assets/sinteticas/espalda.png" style="width:2124px; left:-560px; top:100px; transform-origin:1100px 860px" alt="" />
     </div>
     <div id="det-t3" class="clip det-toma" data-start="3.91" data-duration="1.87" data-layout-allow-overflow>
-      <img id="det-i3" src="assets/sinteticas/espalda.png" style="width:2761px; left:-357px; top:570px; transform-origin:897px 390px" alt="" />
+      <img id="det-i3" src="assets/sinteticas/espalda.png" style="width:2761px; left:-477px; top:674px; transform-origin:1017px 286px" alt="" />
     </div>
-    <div id="det-flash" class="clip" data-start="0" data-duration="5.78" data-layout-ignore></div>
+    <div id="det-t4" class="clip det-toma" data-start="5.78" data-duration="1.89" data-layout-allow-overflow>
+      <img id="det-i4" src="assets/sinteticas/frente.png" style="width:2438px; left:-672px; top:-1320px; transform-origin:1212px 2280px" alt="" />
+    </div>
+    <div id="det-flash" class="clip" data-start="0" data-duration="7.67" data-layout-ignore></div>
   </div>
   <script>
     (function () {
       const tl = gsap.timeline({ paused: true });
       // [inicio, duración, desplazamiento lateral del paneo]
-      const tomas = [[0, 1.95, -40], [1.95, 1.96, 40], [3.91, 1.87, -30]];
+      const tomas = [[0, 1.95, -40], [1.95, 1.96, 40], [3.91, 1.87, -30], [5.78, 1.89, 30]];
       tomas.forEach(([t0, d, dx], i) => {
         const img = "#det-i" + (i + 1);
         // Entrada: llega grande y se asienta; luego un empuje lento hacia el detalle
