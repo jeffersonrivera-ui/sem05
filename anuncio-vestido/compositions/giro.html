@@ -18,7 +18,7 @@
   </div>
   <script>
     (function () {
-      const D = 25, ALTO = 3.7, FUNDIDO = 8; // FUNDIDO: grados en que una foto se mezcla con la siguiente
+      const D = 25, ALTO = 4.0, FUNDIDO = 5; // FUNDIDO: grados en que una foto se mezcla con la siguiente
 
       const canvas = document.getElementById("giro-canvas");
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
@@ -48,11 +48,12 @@
 
       // 4 vistas del vestido: cada una es la foto real sobre un plano curvo (le da volumen al girar)
       // [archivo, ángulo donde mira de frente a la cámara, espejo]
-      const VISTAS = [["frente", 0, false], ["lado", 90, false], ["espalda", 180, false], ["lado", 270, true]];
+      // Solo tengo un lado del vestido (espejarlo cambiaría el adorno del hombro): ángulos medidos desde la vista de frente
+      const VISTAS = [["frente34", 0, false], ["lado", 30, false], ["espalda", 140, false]];
       const vistas = [];
       const carga = (src) => new Promise((ok, mal) => new THREE.TextureLoader().load(src, ok, undefined, mal));
 
-      const listo = Promise.all(VISTAS.map(([f]) => carga("assets/fotos/" + f + ".png"))).then((texturas) => {
+      const listo = Promise.all(VISTAS.map(([f]) => carga("assets/sinteticas/" + f + ".png"))).then((texturas) => {
         texturas.forEach((tex, i) => {
           const [, centro, espejo] = VISTAS[i];
           tex.encoding = THREE.sRGBEncoding;
@@ -73,16 +74,16 @@
 
       // Ángulo del vestido en función del tiempo (función pura: cualquier fotograma se puede buscar)
       const io1 = gsap.parseEase("power1.inOut"), out2 = gsap.parseEase("power2.out"), io2 = gsap.parseEase("sine.inOut");
-      const VUELTA = 9.62, REGRESO = 21.18;
+      const VUELTA = 9.62, REGRESO = 21.18, ESPALDA = 140;
       function anguloEn(t) {
-        if (t < VUELTA) return 360 * io1(t / VUELTA);                       // vuelta completa
-        if (t < REGRESO) return 0;                                           // tapado por detalles y capas
-        const u = Math.min(1, (t - REGRESO) / 3.0);
-        return 180 + 180 * out2(u) + 6 * Math.sin((t - REGRESO) * 2.2) * u; // media vuelta y queda de frente meciéndose
+        if (t < VUELTA) return ESPALDA * io1(t / VUELTA);                    // frente → lado → espalda, lento
+        if (t < REGRESO) return ESPALDA;                                      // tapado por detalles y capas
+        const u = Math.min(1, (t - REGRESO) / 3.2);
+        return ESPALDA * (1 - out2(u)) + 4 * Math.sin((t - REGRESO) * 2.2) * u; // vuelve de frente y se mece
       }
       // Cámara: se acerca al inicio y al final
       function camaraEn(t) {
-        let z = 12.0, y = 2.2;
+        let z = 12.0, y = 2.35;
         if (t < 1.6) z = 15 - 3 * out2(t / 1.6);
         else if (t >= REGRESO) z = 12.4 - 1.2 * io2(Math.min(1, (t - REGRESO) / (D - REGRESO)));
         camera.position.set(0, y + 0.6, z);
@@ -90,18 +91,20 @@
       }
       const dif = (a, b) => ((((a - b) % 360) + 540) % 360) - 180; // diferencia de ángulos en [-180, 180)
 
+      const lim = (c, i, dir) => { const j = i + dir; return j < 0 || j >= VISTAS.length ? dir * Infinity : (c + VISTAS[j][1]) / 2; };
+      const cl = (x) => Math.max(0, Math.min(1, x));
       function dibujar(t) {
         const a = anguloEn(t);
         camaraEn(t);
-        vistas.forEach((v) => {
-          const d = dif(a, v.centro);
-          const op = Math.max(0, Math.min(1, (45 + FUNDIDO - Math.abs(d)) / (2 * FUNDIDO)));
+        vistas.forEach((v, i) => {
+          const lo = lim(v.centro, i, -1), hi = lim(v.centro, i, 1);
+          const op = cl((a - (lo - FUNDIDO)) / (2 * FUNDIDO)) * cl(((hi + FUNDIDO) - a) / (2 * FUNDIDO));
+          // La vista dominante va opaca debajo; la vecina se funde encima (en la mitad dan la misma imagen: no hay salto)
+          const domina = op > 0.5;
           v.malla.visible = op > 0;
-          // La vista dominante va opaca debajo; la otra se funde encima (en la mitad ambas dan la misma imagen: no hay salto)
-          const domina = op >= 0.5;
           v.mat.opacity = domina ? 1 : op;
           v.malla.renderOrder = domina ? 0 : 1;
-          v.malla.rotation.y = THREE.MathUtils.degToRad(d);
+          v.malla.rotation.y = THREE.MathUtils.degToRad(a - v.centro);
         });
         pedestal.rotation.y = THREE.MathUtils.degToRad(a);
         renderer.render(scene, camera);
