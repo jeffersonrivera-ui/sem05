@@ -1,0 +1,61 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; background: #E3262E; font-family: "Archivo Black", sans-serif; color: #FFFFFF; }
+    #snoopy-rayos { position: absolute; left: -460px; top: -260px; width: 2000px; height: 2000px; border-radius: 50%;
+      background: repeating-conic-gradient(#E3262E 0 7.5deg, #D21F27 7.5deg 15deg); }
+    #snoopy-marco { position: absolute; left: 120px; top: 300px; width: 768px; height: 740px; transform: rotate(2deg); }
+    #snoopy-ventana { position: absolute; inset: 0; overflow: hidden; border-radius: 34px; border: 12px solid #FFFFFF; background: #FFFFFF; box-shadow: 0 22px 0 rgba(0,0,0,0.18); }
+    #snoopy-foto { position: absolute; left: 0; top: 0; width: 1254px; height: 1254px; max-width: none; }
+    .nombre-bloque { position: absolute; left: 120px; top: 1070px; width: 660px; }
+    .nombre { font-size: 54px; line-height: 1.04; text-transform: uppercase; }
+    .color { font-size: 44px; line-height: 1; color: #FFD400; margin-top: 10px; }
+    #snoopy-burst { left: 600px; top: 250px; width: 290px; height: 290px; }
+    .burst .moneda { font-size: 46px; }
+    .burst .monto { font-size: 124px; letter-spacing: -0.03em; }
+    #snoopy-flash { position: absolute; inset: 0; background: #FFFFFF; }
+
+    .burst { position: absolute; background: #FFD400; clip-path: polygon(50.0% 0.0%, 55.4% 9.4%, 62.9% 1.7%, 65.7% 12.1%, 75.0% 6.7%, 75.0% 17.5%, 85.4% 14.6%, 82.5% 25.0%, 93.3% 25.0%, 87.9% 34.3%, 98.3% 37.1%, 90.6% 44.6%, 100.0% 50.0%, 90.6% 55.4%, 98.3% 62.9%, 87.9% 65.7%, 93.3% 75.0%, 82.5% 75.0%, 85.4% 85.4%, 75.0% 82.5%, 75.0% 93.3%, 65.7% 87.9%, 62.9% 98.3%, 55.4% 90.6%, 50.0% 100.0%, 44.6% 90.6%, 37.1% 98.3%, 34.3% 87.9%, 25.0% 93.3%, 25.0% 82.5%, 14.6% 85.4%, 17.5% 75.0%, 6.7% 75.0%, 12.1% 65.7%, 1.7% 62.9%, 9.4% 55.4%, 0.0% 50.0%, 9.4% 44.6%, 1.7% 37.1%, 12.1% 34.3%, 6.7% 25.0%, 17.5% 25.0%, 14.6% 14.6%, 25.0% 17.5%, 25.0% 6.7%, 34.3% 12.1%, 37.1% 1.7%, 44.6% 9.4%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #E3262E; font-family: "Archivo Black", sans-serif; line-height: 0.9; }
+
+  </style>
+  <div id="root" data-composition-id="snoopy" data-width="1080" data-height="1920"
+    data-composition-variables='[{"id": "nombreA", "type": "string", "label": "Nombre polo 1", "default": "Snoopy Relax"}, {"id": "colorA", "type": "string", "label": "Color polo 1", "default": "Color celeste"}, {"id": "nombreB", "type": "string", "label": "Nombre polo 2", "default": "Snoopy Relax"}, {"id": "colorB", "type": "string", "label": "Color polo 2", "default": "Color blanco"}, {"id": "precio", "type": "string", "label": "Precio", "default": "25"}]'>
+    <div id="snoopy-stage" class="clip" data-start="0" data-duration="3.84" data-layout-allow-overflow data-layout-allow-overlap>
+      <div id="snoopy-rayos" data-layout-ignore></div>
+      <div id="snoopy-marco">
+        <div id="snoopy-ventana">
+          <img id="snoopy-foto" src="assets/fotos/snoopy.jpg" alt="Polos Snoopy Relax" />
+        </div>
+      </div>
+      <div id="snoopy-burst" class="burst">
+        <div class="moneda">S/</div>
+        <div class="monto" data-var-text="precio">25</div>
+      </div>
+      <div id="snoopy-flash" data-layout-ignore></div>
+    </div>
+    <div id="snoopy-textoA" class="clip nombre-bloque" data-start="0" data-duration="1.9">
+      <div id="snoopy-nombreA" class="nombre" data-var-text="nombreA">Snoopy Relax</div>
+      <div id="snoopy-colorA" class="color" data-var-text="colorA">Color celeste</div>
+    </div>
+    <div id="snoopy-textoB" class="clip nombre-bloque" data-start="1.95" data-duration="1.89">
+      <div id="snoopy-nombreB" class="nombre" data-var-text="nombreB">Snoopy Relax</div>
+      <div id="snoopy-colorB" class="color" data-var-text="colorB">Color blanco</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#snoopy-flash", { opacity: 0.85 }, { opacity: 0, duration: 0.18, ease: "power1.out" }, 0);
+    tl.fromTo("#snoopy-ventana", { scale: 1.22 }, { scale: 1, duration: 0.3, ease: "power4.out" }, 0);
+    tl.fromTo("#snoopy-rayos", { rotation: 0 }, { rotation: 15, duration: 3.84, ease: "none" }, 0);
+    // Polo 1: recorte fijo; en el compás siguiente la cámara se desliza al polo 2
+    tl.fromTo("#snoopy-foto", { x: 0.0, y: -193.2, scale: 0.8533, transformOrigin: "0 0" }, { x: 0.0, y: -193.2, scale: 0.8533, duration: 0.01 }, 0);
+    tl.to("#snoopy-foto", { x: -302.1, y: -184.7, scale: 0.8533, duration: 0.45, ease: "power3.inOut" }, 1.7);
+    tl.fromTo("#snoopy-burst", { scale: 2.4, rotation: -25, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 0.2);
+    tl.to("#snoopy-burst", { scale: 1.15, duration: 0.1, ease: "power2.out" }, 2.16);
+    tl.to("#snoopy-burst", { scale: 1, duration: 0.25, ease: "back.out(3)" }, 2.26);
+    tl.fromTo("#snoopy-nombreA", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.25, ease: "power3.out" }, 0.12);
+    tl.fromTo("#snoopy-colorA", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, 0.3);
+    tl.fromTo("#snoopy-nombreB", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.25, ease: "power3.out" }, 2.0);
+    tl.fromTo("#snoopy-colorB", { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.25, ease: "power3.out" }, 2.18);
+    window.__timelines["snoopy"] = tl;
+  </script>
+</template>
